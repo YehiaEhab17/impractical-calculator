@@ -14,6 +14,7 @@ type Tokens = list[str]
 type Constant = Literal["pi", "i", "e"]
 type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
 type TrigH = Literal["sinh", "cosh", "tanh", "sech", "csch", "coth"]
+type InvTrig = Literal["asin", "acos", "atan", "asec", "acsc", "acot"]
 
 
 # =============================================================================
@@ -127,6 +128,25 @@ class _Calculator(ABC):
                 )
             case _:
                 raise ValueError("not a valid hyperbolic trig function")
+
+    # derived operations: inverse trigonometric
+
+    def a_trig(self, op: InvTrig, theta: Operand = None):
+        match op:
+            case "acos":
+                self._unary_operation(_arc_cosine, theta)
+            case "asin":
+                self._unary_operation(_arc_sine, theta)
+            case "atan":
+                self._unary_operation(_arc_tan, theta)
+            case "asec":
+                self._unary_operation(lambda t: _arc_cosine(_divide(ONE, t)), theta)
+            case "acsc":
+                self._unary_operation(lambda t: _arc_sine(_divide(ONE, t)), theta)
+            case "acot":
+                self._unary_operation(lambda t: _arc_tan(_divide(ONE, t)), theta)
+            case _:
+                raise ValueError("not a valid trig function")
 
     # compute and display
     def compute(self):
