@@ -65,6 +65,9 @@ class FourKeyCalculator:
             case _:
                 pass
 
+    def log_n(self, x: Operand, y: Operand):
+        self._binary_operation(_log_n, x, y)
+
     def abs(self, x: Operand):
         self._unary_operation(_abs, x)
 
@@ -231,6 +234,11 @@ def _cosine(theta: Tokens):
 
 def _sine(theta: Tokens):
     return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
+
+
+def _log_n(a: Tokens, b: Tokens):
+    return _divide([*a, "ln"], [*b, "ln"])
+
 
 def _abs(a: Tokens):
     return _power(_power(a, _number(2)), _fraction(1, 2))
