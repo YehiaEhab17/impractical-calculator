@@ -3,7 +3,7 @@ from collections.abc import Callable
 from fractions import Fraction
 from typing import Literal
 
-type Operand = Fraction | int | None
+type Operand = Constant | Fraction | int | None
 type Tokens = list[str]
 type Constant = Literal["pi", "i", "e"]
 type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
@@ -47,7 +47,7 @@ class FourKeyCalculator:
     def pow(self, x: Operand = None, y: Operand = None):
         self._binary_operation(_power, x, y)
 
-    def trig(self, op: Trig, theta: Operand):
+    def trig(self, op: Trig, theta: Operand = None):
         match op:
             case "cos":
                 self._unary_operation(_cosine, theta)
@@ -90,6 +90,8 @@ class FourKeyCalculator:
                 return self.expression
             case Fraction():
                 return _fraction(value.numerator, value.denominator)
+            case str():
+                return _constant(value)
             case _:
                 return _number(value)
 
@@ -204,3 +206,5 @@ def _cosine(theta: Tokens):
 
 def _sine(theta: Tokens):
     return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
+
+def _log_n(a: Tokens, b : Tokens):
