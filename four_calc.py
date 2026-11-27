@@ -357,32 +357,28 @@ def _sine(theta: Tokens):
 
 
 # ln(i*x + sqrt(1 - x²)) / i
+# ln(i*x + sqrt((1 - x)(1 + x))) / i
 def _arc_sine(theta: Tokens):
     return _divide(
         _ln(
             _add(
                 _multiply(_constant("i"), theta),
-                _power(_minus(ONE, _power(theta, _number(2))), _fraction(1, 2)),
+                _power(
+                    _multiply(_minus(ONE, theta), _add(ONE, theta)), _fraction(1, 2)
+                ),
             )
         ),
         _constant("i"),
     )
 
 
-#  ln(x + sqrt(x² - 1)) / i
+# ln(x + sqrt(x² - 1)) / i
+# pi/2 - arc_sine(x)
 def _arc_cosine(theta: Tokens):
-    return _divide(
-        _ln(
-            _add(
-                theta,
-                _power(_minus(_power(theta, _number(2)), ONE), _fraction(1, 2)),
-            )
-        ),
-        _constant("i"),
-    )
+    return _minus(_divide(_constant("pi"), _number(2)), _arc_sine(theta))
 
 
-#  ln((1 + i·x) / (1 - i·x)) / (2i)
+# ln((1 + i·x) / (1 - i·x)) / (2i)
 def _arc_tan(theta: Tokens):
     return _divide(
         _ln(
