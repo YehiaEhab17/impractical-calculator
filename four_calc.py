@@ -7,6 +7,7 @@ type Operand = Constant | Fraction | int | None
 type Tokens = list[str]
 type Constant = Literal["pi", "i", "e"]
 type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
+type TrigH = Literal["sinh", "cosh", "tanh", "sech", "csch", "coth"]
 
 
 class FourKeyCalculator:
@@ -61,6 +62,27 @@ class FourKeyCalculator:
                 self._unary_operation(lambda t: _divide(ONE, _sine(t)), theta)
             case "cot":
                 self._unary_operation(lambda t: _divide(_cosine(t), _sine(t)), theta)
+            case _:
+                pass
+
+    def trig_h(self, op: TrigH, theta: Operand = None):
+        match op:
+            case "cosh":
+                self._unary_operation(_cosine_h, theta)
+            case "sinh":
+                self._unary_operation(_sine_h, theta)
+            case "tanh":
+                self._unary_operation(
+                    lambda t: _divide(_sine_h(t), _cosine_h(t)), theta
+                )
+            case "sech":
+                self._unary_operation(lambda t: _divide(ONE, _cosine_h(t)), theta)
+            case "csch":
+                self._unary_operation(lambda t: _divide(ONE, _sine_h(t)), theta)
+            case "coth":
+                self._unary_operation(
+                    lambda t: _divide(_cosine_h(t), _sine_h(t)), theta
+                )
             case _:
                 pass
 
@@ -207,4 +229,15 @@ def _cosine(theta: Tokens):
 def _sine(theta: Tokens):
     return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
 
-def _log_n(a: Tokens, b : Tokens):
+def _cosine_h(theta: Tokens):
+    return _divide(
+        _add(_power(_constant("e"), theta), _power(_constant("e"), _neg(theta))),
+        _number(2),
+    )
+
+
+def _sine_h(theta: Tokens):
+    return _divide(
+        _sub(_power(_constant("e"), theta), _power(_constant("e"), _neg(theta))),
+        _number(2),
+    )
