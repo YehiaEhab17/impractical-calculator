@@ -1,7 +1,13 @@
 import cmath
+from abc import ABC, abstractmethod
 from collections.abc import Callable
+from dataclasses import dataclass
 from fractions import Fraction
 from typing import Literal
+
+# =============================================================================
+# Types
+# =============================================================================
 
 type Operand = Constant | Fraction | int | None
 type Tokens = list[str]
@@ -10,31 +16,57 @@ type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
 type TrigH = Literal["sinh", "cosh", "tanh", "sech", "csch", "coth"]
 
 
-class FourKeyCalculator:
+# =============================================================================
+# Key sets
+# =============================================================================
+
+
+@dataclass(frozen=True)
+class Keys:
+    exp: Callable[[Tokens], Tokens]
+    ln: Callable[[Tokens], Tokens]
+    minus: Callable[[Tokens, Tokens], Tokens]
+
+
+FOUR = Keys(
+    lambda a: [*a, "exp"],
+    lambda a: [*a, "ln"],
+    lambda a, b: [*a, *b, "-"],
+)
+
+EML = Keys(
+    lambda a: [*a, "1", "eml"],
+    lambda a: ["1", "1", *a, "eml", "1", "eml", "eml"],
+    lambda a, b: ["1", "1", *a, "eml", "1", "eml", "eml", *b, "1", "eml", "eml"],
+)
+
+keys = FOUR
+# =============================================================================
+# Calculator
+# =============================================================================
+
+
+class _Calculator(ABC):
+    # state
     def __init__(self):
         self._tokens: Tokens = []
 
     @property
     def expression(self):
-        return self._tokens or list(ZERO)
+        self._activate()
+        return self._tokens or _zero()
 
+    @property
+    @abstractmethod
+    def keys(self) -> Keys: ...
     # main operations
     def one(self):
         self._press("1")
 
-    def minus(self):
-        self._press("-")
-
-    def exp(self):
-        self._press("exp")
-
-    def ln(self):
-        self._press("ln")
-
-    # derived operations
+    # derived operations: arithmetic
 
     def subtract(self, x: Operand = None, y: Operand = None):
-        self._binary_operation(_sub, x, y)
+        self._binary_operation(_minus, x, y)
 
     def add(self, x: Operand = None, y: Operand = None):
         self._binary_operation(_add, x, y)
@@ -47,6 +79,14 @@ class FourKeyCalculator:
 
     def pow(self, x: Operand = None, y: Operand = None):
         self._binary_operation(_power, x, y)
+
+    def log_n(self, x: Operand, y: Operand):
+        self._binary_operation(_log_n, x, y)
+
+    def abs(self, x: Operand):
+        self._unary_operation(_abs, x)
+
+    # derived operations: trigonometric
 
     def trig(self, op: Trig, theta: Operand = None):
         match op:
@@ -65,11 +105,7 @@ class FourKeyCalculator:
             case _:
                 pass
 
-    def log_n(self, x: Operand, y: Operand):
-        self._binary_operation(_log_n, x, y)
-
-    def abs(self, x: Operand):
-        self._unary_operation(_abs, x)
+    # derived operations: hyperbolic
 
     def trig_h(self, op: TrigH, theta: Operand = None):
         match op:
@@ -92,7 +128,7 @@ class FourKeyCalculator:
             case _:
                 pass
 
-    # compute
+    # compute and display
     def compute(self):
         return _evaluate(self.expression)
 
@@ -103,6 +139,9 @@ class FourKeyCalculator:
         print(" ".join(self.expression))
 
     # helpers
+    def _activate(self):
+        global keys
+        keys = self.keys
 
     def _press(self, token: str):
         self._tokens.append(token)
@@ -126,28 +165,111 @@ class FourKeyCalculator:
     def _binary_operation(
         self, op: Callable[[Tokens, Tokens], Tokens], x: Operand, y: Operand
     ):
+        self._activate()
         self._assign(op(self._operand(x), self._operand(y)))
 
     def _unary_operation(self, op: Callable[[Tokens], Tokens], x: Operand):
+        self._activate()
         self._assign(op(self._operand(x)))
 
+
+class FourKeyCalculator(_Calculator):
+    @property
+    def keys(self):
+        return FOUR
+
+    def minus(self):
+        self._press("-")
+
+    def exp(self):
+        self._press("exp")
+
+    def ln(self):
+        self._press("ln")
+
+
+class EMLCalculator(_Calculator):
+    @property
+    def keys(self):
+        return EML
+
+    def eml(self):
+        self._press("eml")
+
+
+# =============================================================================
+# Primitives (go through the active key set)
+# =============================================================================
 
 ONE = ["1"]
 
 
-def _sub(a: Tokens, b: Tokens):
-    return [*a, *b, "-"]
+def _minus(a: Tokens, b: Tokens):
+    return keys.minus(a, b)
 
 
-ZERO = _sub(ONE, ONE)
+def _exp(a: Tokens):
+    return keys.exp(a)
+
+
+def _ln(a: Tokens):
+    return keys.ln(a)
+
+
+def _zero():
+    return _minus(ONE, ONE)
+
+
+# =============================================================================
+# Evaluation
+# =============================================================================
+
+
+def _evaluate(tokens: Tokens):
+    stack: list[complex] = []
+    for token in tokens:
+        if token == "1":
+            stack.append(1.0)
+        elif token == "exp":
+            stack.append(cmath.exp(stack.pop()))
+        elif token == "ln":
+            stack.append(_safe_ln(stack.pop()))
+        elif token == "-":
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(left - right)
+        elif token == "eml":
+            y = stack.pop()
+            x = stack.pop()
+            stack.append(cmath.exp(x) - _safe_ln(y))
+        else:
+            raise ValueError(f"unknown token: {token}")
+    if len(stack) != 1:
+        raise ValueError("incomplete expression")
+
+    if cmath.isclose(stack[0].imag, 0, abs_tol=1e-9) or not cmath.isfinite(stack[0]):
+        return stack[0].real
+    else:
+        raise ValueError("result is complex!!!!!")
+
+
+def _safe_ln(z: complex) -> complex:
+    if z == 0:
+        return complex(-cmath.inf, 0)
+    return cmath.log(z)
+
+
+# =============================================================================
+# Arithmetic Helpers
+# =============================================================================
 
 
 def _neg(a: Tokens):
-    return _sub(ZERO, a)
+    return _minus(_zero(), a)
 
 
 def _add(a: Tokens, b: Tokens):
-    return _sub(a, _neg(b))
+    return _minus(a, _neg(b))
 
 
 def _plus_one(tokens: Tokens):
@@ -161,42 +283,38 @@ def _plus_n(n: int, tokens: Tokens):
     return tokens
 
 
-def _evaluate(tokens: Tokens):
-    stack: list[complex] = []
-    for token in tokens:
-        if token == "1":
-            stack.append(1.0)
-        elif token == "exp":
-            stack.append(cmath.exp(stack.pop()))
-        elif token == "ln":
-            stack.append(_ln(stack.pop()))
-        elif token == "-":
-            right = stack.pop()
-            left = stack.pop()
-            stack.append(left - right)
-        else:
-            raise ValueError(f"unknown token: {token}")
-    if len(stack) != 1:
-        raise ValueError("incomplete expression")
-
-    if cmath.isclose(stack[0].imag, 0, abs_tol=1e-9) or not cmath.isfinite(stack[0]):
-        return stack[0].real
-    else:
-        raise ValueError("result is complex!!!!!")
+# =============================================================================
+# Arithmetic
+# =============================================================================
 
 
 def _multiply(a: Tokens, b: Tokens):
-    return [*_add([*a, "ln"], [*b, "ln"]), "exp"]
+    return _exp(_add(_ln(a), _ln(b)))
 
 
-def _ln(z: complex) -> complex:
-    if z == 0:
-        return complex(-cmath.inf, 0)
-    return cmath.log(z)
+def _divide(a: Tokens, b: Tokens):
+    return _exp(_minus(_ln(a), _ln(b)))
+
+
+def _power(a: Tokens, b: Tokens):
+    return _exp(_multiply(_ln(a), b))
+
+
+def _log_n(a: Tokens, b: Tokens):
+    return _divide(_ln(a), _ln(b))
+
+
+def _abs(a: Tokens):
+    return _power(_power(a, _number(2)), _fraction(1, 2))
+
+
+# =============================================================================
+# Numbers and constants
+# =============================================================================
 
 
 def _number(n: int):
-    return _plus_n(n, ZERO) if n >= 0 else _neg(_plus_n(abs(n), ZERO))
+    return _plus_n(n, _zero()) if n >= 0 else _neg(_plus_n(abs(n), _zero()))
 
 
 def _fraction(n: int, m: int):
@@ -206,21 +324,18 @@ def _fraction(n: int, m: int):
 def _constant(constant: Constant) -> list[str]:
     match constant:
         case "e":
-            return ["1", "exp"]
+            return _exp(ONE)
         case "i":
             return _power(_neg(ONE), _fraction(1, 2))
         case "pi":
-            return _divide([*_neg(ONE), "ln"], _constant("i"))
+            return _divide(_ln(_neg(ONE)), _constant("i"))
         case _:
             pass
 
 
-def _divide(a: Tokens, b: Tokens):
-    return [*_sub([*a, "ln"], [*b, "ln"]), "exp"]
-
-
-def _power(a: Tokens, b: Tokens):
-    return [*_multiply([*a, "ln"], b), "exp"]
+# =============================================================================
+# Trigonometric
+# =============================================================================
 
 
 def _euler_pair(theta: Tokens):
@@ -233,15 +348,12 @@ def _cosine(theta: Tokens):
 
 
 def _sine(theta: Tokens):
-    return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
+    return _divide(_minus(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
 
 
-def _log_n(a: Tokens, b: Tokens):
-    return _divide([*a, "ln"], [*b, "ln"])
-
-
-def _abs(a: Tokens):
-    return _power(_power(a, _number(2)), _fraction(1, 2))
+# =============================================================================
+# Hyperbolic
+# =============================================================================
 
 
 def _cosine_h(theta: Tokens):
@@ -253,6 +365,6 @@ def _cosine_h(theta: Tokens):
 
 def _sine_h(theta: Tokens):
     return _divide(
-        _sub(_power(_constant("e"), theta), _power(_constant("e"), _neg(theta))),
+        _minus(_power(_constant("e"), theta), _power(_constant("e"), _neg(theta))),
         _number(2),
     )
