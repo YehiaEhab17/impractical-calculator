@@ -1,9 +1,11 @@
 import cmath
 from collections.abc import Callable
 from fractions import Fraction
+from typing import Literal
 
 type Operand = Fraction | int | None
 type Tokens = list[str]
+type Constant = Literal["pi", "i", "e"]
 
 
 class FourKeyCalculator:
@@ -149,6 +151,17 @@ def _number(n: int):
 def _fraction(n: int, m: int):
     return _divide(_number(n), _number(m))
 
+
+def _constant(constant: Constant):
+    match constant:
+        case "e":
+            return ["1", "exp"]
+        case "i":
+            return _power(_neg(ONE), _fraction(1, 2))
+        case "pi":
+            return _divide([*_neg(ONE), "ln"], _constant("i"))
+        case _:
+            pass
 
 
 def _divide(a: Tokens, b: Tokens):
