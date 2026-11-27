@@ -87,6 +87,12 @@ class _Calculator(ABC):
     def abs(self, x: Operand):
         self._unary_operation(_abs, x)
 
+    def max(self, x: Operand, y: Operand):
+        self._binary_operation(_max, x, y)
+
+    def min(self, x: Operand, y: Operand):
+        self._binary_operation(_min, x, y)
+
     # derived operations: trigonometric
 
     def trig(self, op: Trig, theta: Operand = None):
@@ -337,6 +343,25 @@ def _log_n(a: Tokens, b: Tokens):
 
 def _abs(a: Tokens):
     return _power(_power(a, _number(2)), _fraction(1, 2))
+
+
+# =============================================================================
+# Arithmetic : Extra
+# =============================================================================
+
+
+def _midpoint_pair(a: Tokens, b: Tokens):
+    m = _divide(_add(a, b), _number(2))
+    d = _abs(_minus(a, m))
+    return m, d
+
+
+def _max(a: Tokens, b: Tokens):
+    return _add(*_midpoint_pair(a, b))
+
+
+def _min(a: Tokens, b: Tokens):
+    return _minus(*_midpoint_pair(a, b))
 
 
 # =============================================================================
