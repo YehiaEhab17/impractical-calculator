@@ -328,7 +328,7 @@ def _divide(a: Tokens, b: Tokens):
 
 
 def _power(a: Tokens, b: Tokens):
-    return _exp(_multiply(_ln(a), b))
+    return _exp(_multiply(b, _ln(a)))
 
 
 def _log_n(a: Tokens, b: Tokens):
