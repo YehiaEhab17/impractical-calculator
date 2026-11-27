@@ -29,7 +29,10 @@ class FourKeyCalculator:
 
     # derived operations
 
-    def plus(self, x: Operand = None, y: Operand = None):
+    def subtract(self, x: Operand = None, y: Operand = None):
+        self._binary_operation(_sub, x, y)
+
+    def add(self, x: Operand = None, y: Operand = None):
         self._binary_operation(_add, x, y)
 
     def times(self, x: Operand = None, y: Operand = None):
