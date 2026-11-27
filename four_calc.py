@@ -103,7 +103,7 @@ class _Calculator(ABC):
             case "cot":
                 self._unary_operation(lambda t: _divide(_cosine(t), _sine(t)), theta)
             case _:
-                pass
+                raise ValueError("not a valid trig function")
 
     # derived operations: hyperbolic
 
@@ -126,7 +126,7 @@ class _Calculator(ABC):
                     lambda t: _divide(_cosine_h(t), _sine_h(t)), theta
                 )
             case _:
-                pass
+                raise ValueError("not a valid hyperbolic trig function")
 
     # compute and display
     def compute(self):
@@ -330,7 +330,7 @@ def _constant(constant: Constant) -> list[str]:
         case "pi":
             return _divide(_ln(_neg(ONE)), _constant("i"))
         case _:
-            pass
+            raise ValueError("not a valid constant")
 
 
 # =============================================================================
