@@ -65,6 +65,9 @@ class FourKeyCalculator:
             case _:
                 pass
 
+    def abs(self, x: Operand):
+        self._unary_operation(_abs, x)
+
     def trig_h(self, op: TrigH, theta: Operand = None):
         match op:
             case "cosh":
@@ -228,6 +231,10 @@ def _cosine(theta: Tokens):
 
 def _sine(theta: Tokens):
     return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
+
+def _abs(a: Tokens):
+    return _power(_power(a, _number(2)), _fraction(1, 2))
+
 
 def _cosine_h(theta: Tokens):
     return _divide(
