@@ -1,7 +1,8 @@
 import cmath
 from collections.abc import Callable
+from fractions import Fraction
 
-type Operand = int | None
+type Operand = Fraction | int | None
 type Tokens = list[str]
 
 
@@ -61,7 +62,13 @@ class FourKeyCalculator:
         self.display()
 
     def _operand(self, value: Operand) -> Tokens:
-        return self.expression if value is None else _number(value)
+        match value:
+            case None:
+                return self.expression
+            case Fraction():
+                return _fraction(value.numerator, value.denominator)
+            case _:
+                return _number(value)
 
     def _binary_operation(
         self, op: Callable[[Tokens, Tokens], Tokens], x: Operand, y: Operand
@@ -134,6 +141,11 @@ def _ln(z: complex) -> complex:
 
 def _number(n: int):
     return _plus_n(n, ZERO) if n >= 0 else _neg(_plus_n(abs(n), ZERO))
+
+
+def _fraction(n: int, m: int):
+    return _divide(_number(n), _number(m))
+
 
 
 def _divide(a: Tokens, b: Tokens):
