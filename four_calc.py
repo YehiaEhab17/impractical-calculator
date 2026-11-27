@@ -176,7 +176,11 @@ class _Calculator(ABC):
             case None:
                 return self.expression
             case Fraction():
-                return _fraction(value.numerator, value.denominator)
+                return (
+                    _fraction(value.numerator, value.denominator)
+                    if value.denominator != 1
+                    else _number(value.numerator)
+                )
             case str():
                 return _constant(value)
             case _:
@@ -251,7 +255,7 @@ def _evaluate(tokens: Tokens):
         if token == "1":
             stack.append(1.0)
         elif token == "exp":
-            stack.append(cmath.exp(stack.pop()))
+            stack.append(_safe_exp(stack.pop()))
         elif token == "ln":
             stack.append(_safe_ln(stack.pop()))
         elif token == "-":
@@ -261,7 +265,7 @@ def _evaluate(tokens: Tokens):
         elif token == "eml":
             y = stack.pop()
             x = stack.pop()
-            stack.append(cmath.exp(x) - _safe_ln(y))
+            stack.append(_safe_exp(x) - _safe_ln(y))
         else:
             raise ValueError(f"unknown token: {token}")
     if len(stack) != 1:
@@ -277,6 +281,13 @@ def _safe_ln(z: complex) -> complex:
     if z == 0:
         return complex(-cmath.inf, cmath.phase(z))
     return cmath.log(z)
+
+
+def _safe_exp(z: complex) -> complex:
+    result = cmath.exp(z)
+    if cmath.isclose(result.imag, 0, abs_tol=1e-12):
+        result = complex(result.real, 0)
+    return result
 
 
 # =============================================================================
