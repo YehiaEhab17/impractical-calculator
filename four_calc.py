@@ -152,7 +152,7 @@ def _fraction(n: int, m: int):
     return _divide(_number(n), _number(m))
 
 
-def _constant(constant: Constant):
+def _constant(constant: Constant) -> list[str]:
     match constant:
         case "e":
             return ["1", "exp"]
@@ -170,3 +170,20 @@ def _divide(a: Tokens, b: Tokens):
 
 def _power(a: Tokens, b: Tokens):
     return [*_multiply([*a, "ln"], b), "exp"]
+
+
+def _euler_pair(theta: Tokens):
+    pos = _power(_constant("e"), _multiply(_constant("i"), theta))
+    return pos, _power(pos, _neg(ONE))
+
+
+def _cosine(theta: Tokens):
+    return _divide(_add(*_euler_pair(theta)), _number(2))
+
+
+def _sine(theta: Tokens):
+    return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
+
+
+def _tangent(theta: Tokens):
+    return _divide(_sine(theta), _cosine(theta))
