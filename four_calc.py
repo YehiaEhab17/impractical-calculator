@@ -37,6 +37,9 @@ class FourKeyCalculator:
     def divide(self, x: Operand = None, y: Operand = None):
         self._binary_operation(_divide, x, y)
 
+    def pow(self, x: Operand = None, y: Operand = None):
+        self._binary_operation(_power, x, y)
+
     # compute
     def compute(self):
         return _evaluate(self.expression)
@@ -135,3 +138,7 @@ def _number(n: int):
 
 def _divide(a: Tokens, b: Tokens):
     return [*_sub([*a, "ln"], [*b, "ln"]), "exp"]
+
+
+def _power(a: Tokens, b: Tokens):
+    return [*_multiply([*a, "ln"], b), "exp"]
