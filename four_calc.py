@@ -255,7 +255,7 @@ def _evaluate(tokens: Tokens):
 
 def _safe_ln(z: complex) -> complex:
     if z == 0:
-        return complex(-cmath.inf, 0)
+        return complex(-cmath.inf, cmath.phase(z))
     return cmath.log(z)
 
 
