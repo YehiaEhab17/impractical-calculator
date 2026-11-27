@@ -1,11 +1,13 @@
 import cmath
+from collections.abc import Callable
 
 type Operand = int | None
+type Tokens = list[str]
 
 
 class FourKeyCalculator:
     def __init__(self):
-        self._tokens: list[str] = []
+        self._tokens: Tokens = []
 
     @property
     def expression(self):
@@ -27,13 +29,13 @@ class FourKeyCalculator:
     # derived operations
 
     def plus(self, x: Operand = None, y: Operand = None):
-        self._assign(_add(self._operand(x), self._operand(y)))
+        self._binary_operation(_add, x, y)
 
     def times(self, x: Operand = None, y: Operand = None):
-        self._assign(_multiply(self._operand(x), self._operand(y)))
+        self._binary_operation(_multiply, x, y)
 
     def divide(self, x: Operand = None, y: Operand = None):
-        self._assign(_divide(self._operand(x), self._operand(y)))
+        self._binary_operation(_divide, x, y)
 
     # compute
     def compute(self):
@@ -51,44 +53,49 @@ class FourKeyCalculator:
         self._tokens.append(token)
         self.display()
 
-    def _assign(self, expression: list[str]):
+    def _assign(self, expression: Tokens):
         self._tokens = expression
         self.display()
 
-    def _operand(self, value: Operand) -> list[str]:
+    def _operand(self, value: Operand) -> Tokens:
         return self.expression if value is None else _number(value)
+
+    def _binary_operation(
+        self, op: Callable[[Tokens, Tokens], Tokens], x: Operand, y: Operand
+    ):
+        self._assign(op(self._operand(x), self._operand(y)))
 
 
 ONE = ["1"]
 
 
-def _sub(a: list[str], b: list[str]):
+def _sub(a: Tokens, b: Tokens):
     return [*a, *b, "-"]
 
 
 ZERO = _sub(ONE, ONE)
 
 
-def _neg(a: list[str]):
+def _neg(a: Tokens):
     return _sub(ZERO, a)
 
 
-def _add(a: list[str], b: list[str]):
+def _add(a: Tokens, b: Tokens):
     return _sub(a, _neg(b))
 
 
-def _plus_one(tokens: list[str]):
+def _plus_one(tokens: Tokens):
     return _add(tokens, ONE)
 
 
-def _plus_n(n: int, tokens: list[str]):
+def _plus_n(n: int, tokens: Tokens):
     for _ in range(n):
         tokens = _plus_one(tokens)
 
     return tokens
 
 
-def _evaluate(tokens: list[str]):
+def _evaluate(tokens: Tokens):
     stack: list[complex] = []
     for token in tokens:
         if token == "1":
@@ -112,7 +119,7 @@ def _evaluate(tokens: list[str]):
         raise ValueError("result is complex!!!!!")
 
 
-def _multiply(a: list[str], b: list[str]):
+def _multiply(a: Tokens, b: Tokens):
     return [*_add([*a, "ln"], [*b, "ln"]), "exp"]
 
 
@@ -126,5 +133,5 @@ def _number(n: int):
     return _plus_n(n, ZERO) if n >= 0 else _neg(_plus_n(abs(n), ZERO))
 
 
-def _divide(a: list[str], b: list[str]):
+def _divide(a: Tokens, b: Tokens):
     return [*_sub([*a, "ln"], [*b, "ln"]), "exp"]
