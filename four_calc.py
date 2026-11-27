@@ -6,6 +6,7 @@ from typing import Literal
 type Operand = Fraction | int | None
 type Tokens = list[str]
 type Constant = Literal["pi", "i", "e"]
+type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
 
 
 class FourKeyCalculator:
@@ -46,6 +47,23 @@ class FourKeyCalculator:
     def pow(self, x: Operand = None, y: Operand = None):
         self._binary_operation(_power, x, y)
 
+    def trig(self, op: Trig, theta: Operand):
+        match op:
+            case "cos":
+                self._unary_operation(_cosine, theta)
+            case "sin":
+                self._unary_operation(_sine, theta)
+            case "tan":
+                self._unary_operation(lambda t: _divide(_sine(t), _cosine(t)), theta)
+            case "sec":
+                self._unary_operation(lambda t: _divide(ONE, _cosine(t)), theta)
+            case "csc":
+                self._unary_operation(lambda t: _divide(ONE, _sine(t)), theta)
+            case "cot":
+                self._unary_operation(lambda t: _divide(_cosine(t), _sine(t)), theta)
+            case _:
+                pass
+
     # compute
     def compute(self):
         return _evaluate(self.expression)
@@ -79,6 +97,9 @@ class FourKeyCalculator:
         self, op: Callable[[Tokens, Tokens], Tokens], x: Operand, y: Operand
     ):
         self._assign(op(self._operand(x), self._operand(y)))
+
+    def _unary_operation(self, op: Callable[[Tokens], Tokens], x: Operand):
+        self._assign(op(self._operand(x)))
 
 
 ONE = ["1"]
@@ -183,7 +204,3 @@ def _cosine(theta: Tokens):
 
 def _sine(theta: Tokens):
     return _divide(_sub(*_euler_pair(theta)), _multiply(_number(2), _constant("i")))
-
-
-def _tangent(theta: Tokens):
-    return _divide(_sine(theta), _cosine(theta))
