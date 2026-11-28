@@ -1,6 +1,7 @@
 import cmath
 
 from models import *
+from models import WrapStr
 
 # =============================================================================
 # State
@@ -45,22 +46,24 @@ def zero():
 def evaluate(tokens: Tokens):
     stack: list[complex] = []
     for token in tokens:
-        if token == "1":
-            stack.append(1.0)
-        elif token == "exp":
-            stack.append(_safe_exp(stack.pop()))
-        elif token == "ln":
-            stack.append(_safe_ln(stack.pop()))
-        elif token == "-":
-            right = stack.pop()
-            left = stack.pop()
-            stack.append(left - right)
-        elif token == "eml":
-            y = stack.pop()
-            x = stack.pop()
-            stack.append(_safe_exp(x) - _safe_ln(y))
-        else:
-            raise ValueError(f"unknown token: {token}")
+        match token:
+            case "1":
+                stack.append(1.0)
+            case "exp":
+                stack.append(_safe_exp(stack.pop()))
+            case "ln":
+                stack.append(_safe_ln(stack.pop()))
+            case "-":
+                right = stack.pop()
+                left = stack.pop()
+                stack.append(left - right)
+            case "eml":
+                y = stack.pop()
+                x = stack.pop()
+                stack.append(_safe_exp(x) - _safe_ln(y))
+            case _:
+                raise ValueError(f"unknown token: {token}")
+
     if len(stack) != 1:
         raise ValueError("incomplete expression")
 
@@ -91,33 +94,38 @@ def _safe_exp(z: complex) -> complex:
 def rpn_to_conventional(tokens: Tokens) -> str:
     stack: list[WrapStr | str] = []
 
+    def val():
+        if len(stack) == 0:
+            raise ValueError("Incomplete expression")
+        return stack.pop()
+
     for token in tokens:
-        if token == "1":
-            stack.append("1")
-        elif token == "exp":
-            stack.append(f"e^({stack.pop()})")
-        elif token == "ln":
-            stack.append(f"ln({stack.pop()})")
-        elif token == "-":
-            right = stack.pop()
-            left = stack.pop()
-            val = (
-                f"{left} - ({right})"
-                if isinstance(right, WrapStr)
-                else f"{left} - {right}"
-            )
-            stack.append(WrapStr(val))
+        match token:
+            case "1":
+                stack.append("1")
 
-        elif token == "eml":
-            y = stack.pop()
-            x = stack.pop()
-            stack.append(f"eml({x}, {y})")
+            case "exp":
+                stack.append(f"e^({val()})")
 
-        else:
-            raise ValueError(f"unknown token: {token}")
+            case "ln":
+                stack.append(f"ln({val()})")
+
+            case "-":
+                right = val()
+                left: str = val()
+                right_str: str = f"({right})" if isinstance(right, WrapStr) else right
+                stack.append(WrapStr(f"{left} - {right_str}"))
+
+            case "eml":
+                y: str = val()
+                x: str = val()
+                stack.append(f"eml({x}, {y})")
+
+            case _:
+                raise ValueError(f"unknown token: {token}")
 
     if len(stack) != 1:
-        raise ValueError("incomplete expression")
+        raise ValueError("Incomplete expression")
 
     return stack[0]
 

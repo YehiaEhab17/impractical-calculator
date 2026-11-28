@@ -173,8 +173,8 @@ class _Calculator(ABC):
                 else lg.rpn_to_conventional(self.expression)
             )
             print(val)
-        except ValueError, IndexError:
-            print("Incomplete Expression")
+        except ValueError as e:
+            print(e)
 
     # helpers
     def _activate(self):
