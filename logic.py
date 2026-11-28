@@ -1,0 +1,255 @@
+import cmath
+
+from models import *
+
+# =============================================================================
+# State
+# =============================================================================
+
+keys: Keys = FOUR
+
+
+def set_keys(new_keys: Keys):
+    global keys
+    keys = new_keys
+
+
+# =============================================================================
+# Primitives (go through the active key set)
+# =============================================================================
+
+ONE = ["1"]
+
+
+def minus(a: Tokens, b: Tokens):
+    return keys.minus(a, b)
+
+
+def _exp(a: Tokens):
+    return keys.exp(a)
+
+
+def _ln(a: Tokens):
+    return keys.ln(a)
+
+
+def zero():
+    return minus(ONE, ONE)
+
+
+# =============================================================================
+# Evaluation
+# =============================================================================
+
+
+def evaluate(tokens: Tokens):
+    stack: list[complex] = []
+    for token in tokens:
+        if token == "1":
+            stack.append(1.0)
+        elif token == "exp":
+            stack.append(_safe_exp(stack.pop()))
+        elif token == "ln":
+            stack.append(_safe_ln(stack.pop()))
+        elif token == "-":
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(left - right)
+        elif token == "eml":
+            y = stack.pop()
+            x = stack.pop()
+            stack.append(_safe_exp(x) - _safe_ln(y))
+        else:
+            raise ValueError(f"unknown token: {token}")
+    if len(stack) != 1:
+        raise ValueError("incomplete expression")
+
+    if cmath.isclose(stack[0].imag, 0, abs_tol=1e-9) or not cmath.isfinite(stack[0]):
+        return stack[0].real
+    else:
+        raise ValueError("result is complex!!!!!")
+
+
+def _safe_ln(z: complex) -> complex:
+    if z == 0:
+        return complex(-cmath.inf, cmath.phase(z))
+    return cmath.log(z)
+
+
+def _safe_exp(z: complex) -> complex:
+    result = cmath.exp(z)
+    if cmath.isclose(result.imag, 0, abs_tol=1e-12):
+        result = complex(result.real, 0)
+    return result
+
+
+# =============================================================================
+# Arithmetic Helpers
+# =============================================================================
+
+
+def _neg(a: Tokens):
+    return minus(zero(), a)
+
+
+def add(a: Tokens, b: Tokens):
+    return minus(a, _neg(b))
+
+
+def _plus_one(tokens: Tokens):
+    return add(tokens, ONE)
+
+
+def _plus_n(n: int, tokens: Tokens):
+    for _ in range(n):
+        tokens = _plus_one(tokens)
+
+    return tokens
+
+
+# =============================================================================
+# Arithmetic
+# =============================================================================
+
+
+def multiply(a: Tokens, b: Tokens):
+    return _exp(add(_ln(a), _ln(b)))
+
+
+def divide(a: Tokens, b: Tokens):
+    return _exp(minus(_ln(a), _ln(b)))
+
+
+def power(a: Tokens, b: Tokens):
+    return _exp(multiply(b, _ln(a)))
+
+
+def log_n(a: Tokens, b: Tokens):
+    return divide(_ln(a), _ln(b))
+
+
+def abs_val(a: Tokens):
+    return power(power(a, number(2)), fraction(1, 2))
+
+
+# =============================================================================
+# Arithmetic : Extra
+# =============================================================================
+
+
+def _avg(a: Tokens, b: Tokens):
+    return divide(add(a, b), number(2))
+
+
+def _midpoint_pair(a: Tokens, b: Tokens):
+    m = _avg(a, b)
+    d = abs_val(minus(a, m))
+    return m, d
+
+
+def max_val(a: Tokens, b: Tokens):
+    return add(*_midpoint_pair(a, b))
+
+
+def min_val(a: Tokens, b: Tokens):
+    return minus(*_midpoint_pair(a, b))
+
+
+# =============================================================================
+# Numbers and constants
+# =============================================================================
+
+
+def number(n: int):
+    return _plus_n(n, zero()) if n >= 0 else _neg(_plus_n(abs(n), zero()))
+
+
+def fraction(n: int, m: int):
+    return divide(number(n), number(m))
+
+
+def constant(value: Constant) -> list[str]:
+    match value:
+        case "e":
+            return _exp(ONE)
+        case "i":
+            return power(_neg(ONE), fraction(1, 2))
+        case "pi":
+            return divide(_ln(_neg(ONE)), constant("i"))
+        case _:
+            raise ValueError("not a valid constant")
+
+
+# =============================================================================
+# Trigonometric
+# =============================================================================
+
+
+def _euler_pair(theta: Tokens):
+    pos = power(constant("e"), multiply(constant("i"), theta))
+    return pos, power(pos, _neg(ONE))
+
+
+def cosine(theta: Tokens):
+    return divide(add(*_euler_pair(theta)), number(2))
+
+
+def sine(theta: Tokens):
+    return divide(minus(*_euler_pair(theta)), multiply(number(2), constant("i")))
+
+
+# =============================================================================
+# Inverse Trigonometric
+# =============================================================================
+
+
+# ln(i*x + sqrt(1 - x²)) / i
+# ln(i*x + sqrt((1 - x)(1 + x))) / i
+def arc_sine(theta: Tokens):
+    return divide(
+        _ln(
+            add(
+                multiply(constant("i"), theta),
+                power(multiply(minus(ONE, theta), add(ONE, theta)), fraction(1, 2)),
+            )
+        ),
+        constant("i"),
+    )
+
+
+# ln(x + sqrt(x² - 1)) / i
+# pi/2 - arc_sine(x)
+def arc_cosine(theta: Tokens):
+    return minus(divide(constant("pi"), number(2)), arc_sine(theta))
+
+
+# ln((1 + i·x) / (1 - i·x)) / (2i)
+def arc_tan(theta: Tokens):
+    return divide(
+        _ln(
+            divide(
+                add(ONE, multiply(theta, constant("i"))),
+                minus(ONE, multiply(theta, constant("i"))),
+            )
+        ),
+        multiply(number(2), constant("i")),
+    )
+
+
+# =============================================================================
+# Hyperbolic
+# =============================================================================
+
+
+def cosine_h(theta: Tokens):
+    return divide(
+        add(power(constant("e"), theta), power(constant("e"), _neg(theta))),
+        number(2),
+    )
+
+
+def sine_h(theta: Tokens):
+    return divide(
+        minus(power(constant("e"), theta), power(constant("e"), _neg(theta))),
+        number(2),
+    )
