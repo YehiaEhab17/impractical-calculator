@@ -177,7 +177,10 @@ def sigmoid(a: Tokens):
 
 
 def number(n: int):
-    return _plus_n(n, zero()) if n >= 0 else neg(_plus_n(abs(n), zero()))
+    if n == 0:
+        return zero()
+    m = abs(n) - 1
+    return _plus_n(m, ONE) if n >= 0 else neg(_plus_n(m, ONE))
 
 
 def fraction(n: int, m: int):
