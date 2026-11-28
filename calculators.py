@@ -350,8 +350,12 @@ def _abs(a: Tokens):
 # =============================================================================
 
 
+def _avg(a: Tokens, b: Tokens):
+    return _divide(_add(a, b), _number(2))
+
+
 def _midpoint_pair(a: Tokens, b: Tokens):
-    m = _divide(_add(a, b), _number(2))
+    m = _avg(a, b)
     d = _abs(_minus(a, m))
     return m, d
 
