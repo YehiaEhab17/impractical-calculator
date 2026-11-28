@@ -34,7 +34,7 @@ def _ln(a: Tokens):
 
 
 def zero():
-    return minus(ONE, ONE)
+    return _ln(ONE)
 
 
 # =============================================================================
@@ -189,7 +189,7 @@ def constant(value: Constant) -> list[str]:
         case "e":
             return _exp(ONE)
         case "i":
-            return power(neg(ONE), fraction(1, 2))
+            return _exp(divide(_ln(neg(ONE)), number(2)))
         case "pi":
             return divide(_ln(neg(ONE)), constant("i"))
         case "phi":
@@ -209,10 +209,12 @@ def _euler_pair(theta: Tokens):
     return pos_val, neg_val
 
 
+# (e^ix + e^-ix)/2
 def cosine(theta: Tokens):
     return divide(add(*_euler_pair(theta)), number(2))
 
 
+# (e^ix - e^-ix)/2i
 def sine(theta: Tokens):
     return divide(minus(*_euler_pair(theta)), multiply(number(2), constant("i")))
 
@@ -229,7 +231,7 @@ def arc_sine(theta: Tokens):
         _ln(
             add(
                 multiply(constant("i"), theta),
-                power(multiply(minus(ONE, theta), add(ONE, theta)), fraction(1, 2)),
+                sqrt(multiply(minus(ONE, theta), add(ONE, theta))),
             )
         ),
         constant("i"),
