@@ -88,12 +88,12 @@ def _safe_exp(z: complex) -> complex:
 # =============================================================================
 
 
-def _neg(a: Tokens):
+def neg(a: Tokens):
     return minus(zero(), a)
 
 
 def add(a: Tokens, b: Tokens):
-    return minus(a, _neg(b))
+    return minus(a, neg(b))
 
 
 def _plus_one(tokens: Tokens):
@@ -161,7 +161,7 @@ def min_val(a: Tokens, b: Tokens):
 
 
 def number(n: int):
-    return _plus_n(n, zero()) if n >= 0 else _neg(_plus_n(abs(n), zero()))
+    return _plus_n(n, zero()) if n >= 0 else neg(_plus_n(abs(n), zero()))
 
 
 def fraction(n: int, m: int):
@@ -173,9 +173,9 @@ def constant(value: Constant) -> list[str]:
         case "e":
             return _exp(ONE)
         case "i":
-            return power(_neg(ONE), fraction(1, 2))
+            return power(neg(ONE), fraction(1, 2))
         case "pi":
-            return divide(_ln(_neg(ONE)), constant("i"))
+            return divide(_ln(neg(ONE)), constant("i"))
         case _:
             raise ValueError("not a valid constant")
 
@@ -187,7 +187,7 @@ def constant(value: Constant) -> list[str]:
 
 def _euler_pair(theta: Tokens):
     pos = power(constant("e"), multiply(constant("i"), theta))
-    return pos, power(pos, _neg(ONE))
+    return pos, power(pos, neg(ONE))
 
 
 def cosine(theta: Tokens):
@@ -243,13 +243,13 @@ def arc_tan(theta: Tokens):
 
 def cosine_h(theta: Tokens):
     return divide(
-        add(power(constant("e"), theta), power(constant("e"), _neg(theta))),
+        add(power(constant("e"), theta), power(constant("e"), neg(theta))),
         number(2),
     )
 
 
 def sine_h(theta: Tokens):
     return divide(
-        minus(power(constant("e"), theta), power(constant("e"), _neg(theta))),
+        minus(power(constant("e"), theta), power(constant("e"), neg(theta))),
         number(2),
     )

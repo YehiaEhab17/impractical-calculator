@@ -3,7 +3,7 @@ from collections.abc import Callable
 from fractions import Fraction
 
 import logic as lg
-from logic import ONE, divide
+from logic import ONE, divide, fraction
 from models import EML, FOUR, InvTrig, Keys, Operand, Tokens, Trig, TrigH
 
 # =============================================================================
@@ -29,6 +29,8 @@ class _Calculator(ABC):
         self._press("1")
 
     # derived operations: arithmetic
+    def neg(self, x: Operand = None):
+        self._unary_operation(lg.neg, x)
 
     def subtract(self, x: Operand = None, y: Operand = None):
         self._binary_operation(lg.minus, x, y)
@@ -42,14 +44,28 @@ class _Calculator(ABC):
     def divide(self, x: Operand = None, y: Operand = None):
         self._binary_operation(lg.divide, x, y)
 
+    def half(self, x: Operand = None):
+        self._binary_operation(lg.divide, x, 2)
+
     def pow(self, x: Operand = None, y: Operand = None):
         self._binary_operation(lg.power, x, y)
+
+    def sqr(self, x: Operand = None):
+        self.pow(x, 2)
+
+    def sqrt(self, x: Operand = None):
+        self.pow(x, Fraction(1, 2))
+
+    def inv(self, x: Operand = None):
+        self.pow(x, -1)
 
     def log_n(self, x: Operand, y: Operand):
         self._binary_operation(lg.log_n, x, y)
 
     def abs(self, x: Operand):
         self._unary_operation(lg.abs_val, x)
+
+    # derived operations: arithmetic extra
 
     def max(self, x: Operand, y: Operand):
         self._binary_operation(lg.max_val, x, y)
@@ -164,6 +180,11 @@ class _Calculator(ABC):
     def _unary_operation(self, op: Callable[[Tokens], Tokens], x: Operand):
         self._activate()
         self._assign(op(self._operand(x)))
+
+
+# =============================================================================
+# Implementations
+# ==================================lo===========================================
 
 
 class FourKeyCalculator(_Calculator):
