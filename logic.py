@@ -145,12 +145,12 @@ def abs_val(a: Tokens):
 # =============================================================================
 
 
-def _avg(a: Tokens, b: Tokens):
+def avg(a: Tokens, b: Tokens):
     return divide(add(a, b), number(2))
 
 
 def _midpoint_pair(a: Tokens, b: Tokens):
-    m = _avg(a, b)
+    m = avg(a, b)
     d = abs_val(minus(a, m))
     return m, d
 
@@ -163,12 +163,12 @@ def min_val(a: Tokens, b: Tokens):
     return minus(*_midpoint_pair(a, b))
 
 
-def hyp(a: Tokens, b: Tokens):
+def hypot(a: Tokens, b: Tokens):
     return sqrt(add(sqr(a), sqr(b)))
 
 
 def sigmoid(a: Tokens):
-    return divide(ONE, add(ONE, keys.exp(neg(a))))
+    return divide(ONE, add(ONE, _exp(neg(a))))
 
 
 # =============================================================================

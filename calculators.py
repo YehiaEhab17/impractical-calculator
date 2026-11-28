@@ -8,7 +8,7 @@ from models import EML, FOUR, InvTrig, Keys, Operand, Tokens, Trig, TrigH
 
 # =============================================================================
 # Calculator
-# ==================================lo===========================================
+# =============================================================================
 
 
 class _Calculator(ABC):
@@ -57,26 +57,29 @@ class _Calculator(ABC):
         self._unary_operation(lg.sqrt, x)
 
     def inv(self, x: Operand = None):
-        self.pow(x, -1)
+        self.divide(1, x)
 
-    def log_n(self, x: Operand, y: Operand):
+    def log_n(self, x: Operand = None, y: Operand = None):
         self._binary_operation(lg.log_n, x, y)
 
     # derived operations: arithmetic extra
 
-    def abs(self, x: Operand):
+    def abs(self, x: Operand = None):
         self._unary_operation(lg.abs_val, x)
 
-    def max(self, x: Operand, y: Operand):
+    def max(self, x: Operand = None, y: Operand = None):
         self._binary_operation(lg.max_val, x, y)
 
-    def min(self, x: Operand, y: Operand):
+    def min(self, x: Operand = None, y: Operand = None):
         self._binary_operation(lg.min_val, x, y)
 
-    def hyp(self, x: Operand, y: Operand):
-        self._binary_operation(lg.hyp, x, y)
+    def avg(self, x: Operand = None, y: Operand = None):
+        self._binary_operation(lg.avg, x, y)
 
-    def sigmoid(self, x: Operand):
+    def hypot(self, x: Operand = None, y: Operand = None):
+        self._binary_operation(lg.hypot, x, y)
+
+    def sigmoid(self, x: Operand = None):
         self._unary_operation(lg.sigmoid, x)
 
     # derived operations: trigonometric
@@ -190,7 +193,7 @@ class _Calculator(ABC):
 
 # =============================================================================
 # Implementations
-# ==================================lo===========================================
+# =============================================================================
 
 
 class FourKeyCalculator(_Calculator):
