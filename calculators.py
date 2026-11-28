@@ -13,8 +13,9 @@ from models import EML, FOUR, InvTrig, InvTrigH, Keys, Operand, Tokens, Trig, Tr
 
 class _Calculator(ABC):
     # state
-    def __init__(self):
+    def __init__(self, display_max: int = 100):
         self._tokens: Tokens = []
+        self.display_max = display_max
 
     @property
     def expression(self):
@@ -182,11 +183,17 @@ class _Calculator(ABC):
 
     def _press(self, token: str):
         self._tokens.append(token)
-        self.display()
+        self._auto_display()
 
     def _assign(self, expression: Tokens):
         self._tokens = expression
-        self.display()
+        self._auto_display()
+
+    def _auto_display(self):
+        if len(self.expression) <= self.display_max:
+            self.display()
+        else:
+            print(len(self.expression), "tokens")
 
     def _operand(self, value: Operand) -> Tokens:
         match value:
