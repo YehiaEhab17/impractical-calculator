@@ -17,6 +17,10 @@ type InvTrig = Literal["asin", "acos", "atan", "asec", "acsc", "acot"]
 type InvTrigH = Literal["asinh", "acosh", "atanh", "asech", "acsch", "acoth"]
 
 
+class WrapStr(str):
+    pass
+
+
 @dataclass(frozen=True)
 class Keys:
     exp: Callable[[Tokens], Tokens]

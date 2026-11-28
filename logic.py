@@ -84,6 +84,45 @@ def _safe_exp(z: complex) -> complex:
 
 
 # =============================================================================
+# Parsing
+# =============================================================================
+
+
+def rpn_to_conventional(tokens: Tokens) -> str:
+    stack: list[WrapStr | str] = []
+
+    for token in tokens:
+        if token == "1":
+            stack.append("1")
+        elif token == "exp":
+            stack.append(f"e^({stack.pop()})")
+        elif token == "ln":
+            stack.append(f"ln({stack.pop()})")
+        elif token == "-":
+            right = stack.pop()
+            left = stack.pop()
+            val = (
+                f"{left} - ({right})"
+                if isinstance(right, WrapStr)
+                else f"{left} - {right}"
+            )
+            stack.append(WrapStr(val))
+
+        elif token == "eml":
+            y = stack.pop()
+            x = stack.pop()
+            stack.append(f"eml({x}, {y})")
+
+        else:
+            raise ValueError(f"unknown token: {token}")
+
+    if len(stack) != 1:
+        raise ValueError("incomplete expression")
+
+    return stack[0]
+
+
+# =============================================================================
 # Arithmetic Helpers
 # =============================================================================
 

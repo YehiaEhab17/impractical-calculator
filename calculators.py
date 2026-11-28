@@ -165,8 +165,16 @@ class _Calculator(ABC):
     def clear(self):
         self._tokens = []
 
-    def display(self):
-        print(" ".join(self.expression))
+    def display(self, human_readable: bool = False):
+        try:
+            val = (
+                " ".join(self.expression)
+                if not human_readable
+                else lg.rpn_to_conventional(self.expression)
+            )
+            print(val)
+        except ValueError, IndexError:
+            print("Incomplete Expression")
 
     # helpers
     def _activate(self):
