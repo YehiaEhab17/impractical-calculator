@@ -203,9 +203,14 @@ def constant(value: Constant) -> list[str]:
 # =============================================================================
 
 
+# _euler(add(θ, θ)) may save more than 2*θ
+def _euler(theta: Tokens):
+    return _exp(multiply(constant("i"), theta))
+
+
 def _euler_pair(theta: Tokens):
-    pos_val = _exp(multiply(constant("i"), theta))
-    neg_val = _exp(multiply(constant("i"), neg(theta)))
+    pos_val = _euler(theta)
+    neg_val = _euler(neg(theta))
     return pos_val, neg_val
 
 
@@ -215,8 +220,23 @@ def cosine(theta: Tokens):
 
 
 # (e^ix - e^-ix)/2i
-def sine(theta: Tokens):
+def sine(theta: Tokens) -> Tokens:
     return divide(minus(*_euler_pair(theta)), multiply(number(2), constant("i")))
+
+
+# (i) * (1 - u^2)/(u^2 + 1) -> u = e^ix
+# i * (2/(1 + u^2) - 1)
+def tangent(theta: Tokens) -> Tokens:
+    z = _euler(multiply(number(2), theta))
+    return multiply(constant("i"), minus(divide(number(2), add(z, ONE)), ONE))
+
+
+# (i) * (1 + u^2)/(u^2 - 1) -> u = e^ix
+# -i * (2/(1 - u^2) - 1)
+# i * (2/(u^2 - 1) + 1)
+def cotangent(theta: Tokens) -> Tokens:
+    z = _euler(multiply(number(2), theta))
+    return multiply(constant("i"), add(divide(number(2), minus(z, ONE)), ONE))
 
 
 # =============================================================================
@@ -244,15 +264,11 @@ def arc_cosine(theta: Tokens):
     return minus(divide(constant("pi"), number(2)), arc_sine(theta))
 
 
-# ln((1 + i·x) / (1 - i·x)) / (2i)
+# ln((1 + i*x) / (1 - i*x)) / (2i)
+# ln(2/(1 - i*x) - 1) / (2i)
 def arc_tan(theta: Tokens):
     return divide(
-        _ln(
-            divide(
-                add(ONE, multiply(theta, constant("i"))),
-                minus(ONE, multiply(theta, constant("i"))),
-            )
-        ),
+        _ln(minus(divide(number(2), minus(ONE, multiply(constant("i"), theta))), ONE)),
         multiply(number(2), constant("i")),
     )
 
@@ -276,6 +292,20 @@ def sine_h(theta: Tokens):
         minus(_exp(theta), _exp(neg(theta))),
         number(2),
     )
+
+
+# (u^2 - 1)/(u^2 + 1) -> u = e^x
+# 1 - 2/(1 + u^2)
+def tangent_h(theta: Tokens) -> Tokens:
+    z = _exp(multiply(number(2), theta))
+    return minus(ONE, divide(number(2), add(z, ONE)))
+
+
+# (1 + u^2)/(u^2 - 1) -> u = e^x
+# 1 + 2/(u^2 - 1)
+def cotangent_h(theta: Tokens) -> Tokens:
+    z = _exp(multiply(number(2), theta))
+    return add(ONE, divide(number(2), minus(z, ONE)))
 
 
 # =============================================================================

@@ -91,13 +91,13 @@ class _Calculator(ABC):
             case "sin":
                 self._unary_operation(lg.sine, theta)
             case "tan":
-                self._unary_operation(lambda t: divide(lg.sine(t), lg.cosine(t)), theta)
+                self._unary_operation(lg.tangent, theta)
             case "sec":
                 self._unary_operation(lambda t: divide(ONE, lg.cosine(t)), theta)
             case "csc":
                 self._unary_operation(lambda t: divide(ONE, lg.sine(t)), theta)
             case "cot":
-                self._unary_operation(lambda t: divide(lg.cosine(t), lg.sine(t)), theta)
+                self._unary_operation(lg.cotangent, theta)
             case _:
                 raise ValueError("not a valid trig function")
 
@@ -110,17 +110,13 @@ class _Calculator(ABC):
             case "sinh":
                 self._unary_operation(lg.sine_h, theta)
             case "tanh":
-                self._unary_operation(
-                    lambda t: divide(lg.sine_h(t), lg.cosine_h(t)), theta
-                )
+                self._unary_operation(lg.tangent_h, theta)
             case "sech":
                 self._unary_operation(lambda t: divide(ONE, lg.cosine_h(t)), theta)
             case "csch":
                 self._unary_operation(lambda t: divide(ONE, lg.sine_h(t)), theta)
             case "coth":
-                self._unary_operation(
-                    lambda t: divide(lg.cosine_h(t), lg.sine_h(t)), theta
-                )
+                self._unary_operation(lg.cotangent_h, theta)
             case _:
                 raise ValueError("not a valid hyperbolic trig function")
 
