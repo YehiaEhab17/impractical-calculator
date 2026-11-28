@@ -76,6 +76,9 @@ class _Calculator(ABC):
     def hyp(self, x: Operand, y: Operand):
         self._binary_operation(lg.hyp, x, y)
 
+    def sigmoid(self, x: Operand):
+        self._unary_operation(lg.sigmoid, x)
+
     # derived operations: trigonometric
 
     def trig(self, op: Trig, theta: Operand = None):

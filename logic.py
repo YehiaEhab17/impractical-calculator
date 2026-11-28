@@ -167,6 +167,10 @@ def hyp(a: Tokens, b: Tokens):
     return sqrt(add(sqr(a), sqr(b)))
 
 
+def sigmoid(a: Tokens):
+    return divide(ONE, add(ONE, keys.exp(neg(a))))
+
+
 # =============================================================================
 # Numbers and constants
 # =============================================================================
