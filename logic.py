@@ -266,9 +266,18 @@ def arc_cosine(theta: Tokens):
 
 # ln((1 + i*x) / (1 - i*x)) / (2i)
 # ln(2/(1 - i*x) - 1) / (2i)
+# ln(2i/(i + x) - 1) / 2i
 def arc_tan(theta: Tokens):
     return divide(
-        _ln(minus(divide(number(2), minus(ONE, multiply(constant("i"), theta))), ONE)),
+        _ln(
+            minus(
+                divide(
+                    multiply(number(2), constant("i")),
+                    add(constant("i"), theta),
+                ),
+                ONE,
+            )
+        ),
         multiply(number(2), constant("i")),
     )
 
@@ -323,6 +332,7 @@ def arc_cosine_h(theta: Tokens):
     return _ln(add(theta, sqrt(minus(sqr(theta), ONE))))
 
 
+# breaks in EML for +- 1
 # ln((1 + x) / (1 - x)) / 2
 def arc_tan_h(theta: Tokens):
     return divide(
