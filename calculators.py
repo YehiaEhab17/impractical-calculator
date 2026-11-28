@@ -4,7 +4,7 @@ from fractions import Fraction
 
 import logic as lg
 from logic import ONE, divide
-from models import EML, FOUR, InvTrig, Keys, Operand, Tokens, Trig, TrigH
+from models import EML, FOUR, InvTrig, InvTrigH, Keys, Operand, Tokens, Trig, TrigH
 
 # =============================================================================
 # Calculator
@@ -141,7 +141,26 @@ class _Calculator(ABC):
             case "acot":
                 self._unary_operation(lambda t: lg.arc_tan(divide(ONE, t)), theta)
             case _:
-                raise ValueError("not a valid trig function")
+                raise ValueError("not a valid inverse trig function")
+
+    # derived operations: inverse hyperbolic
+
+    def a_trig_h(self, op: InvTrigH, theta: Operand = None):
+        match op:
+            case "acosh":
+                self._unary_operation(lg.arc_cosine_h, theta)
+            case "asinh":
+                self._unary_operation(lg.arc_sine_h, theta)
+            case "atanh":
+                self._unary_operation(lg.arc_tan_h, theta)
+            case "asech":
+                self._unary_operation(lambda t: lg.arc_cosine_h(divide(ONE, t)), theta)
+            case "acsch":
+                self._unary_operation(lambda t: lg.arc_sine_h(divide(ONE, t)), theta)
+            case "acoth":
+                self._unary_operation(lambda t: lg.arc_tan_h(divide(ONE, t)), theta)
+            case _:
+                raise ValueError("not a valid inverse hyperbolic trig function")
 
     # compute and display
     def compute(self):

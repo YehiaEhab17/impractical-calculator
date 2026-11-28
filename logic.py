@@ -274,3 +274,31 @@ def sine_h(theta: Tokens):
         minus(_exp(theta), _exp(neg(theta))),
         number(2),
     )
+
+
+# =============================================================================
+# Inverse Hyperbolic
+# =============================================================================
+
+
+# ln(x + sqrt(x² + 1))
+def arc_sine_h(theta: Tokens):
+    return _ln(add(theta, sqrt(add(sqr(theta), ONE))))
+
+
+# ln(x + sqrt(x² - 1))
+def arc_cosine_h(theta: Tokens):
+    return _ln(add(theta, sqrt(minus(sqr(theta), ONE))))
+
+
+# ln((1 + x) / (1 - x)) / 2
+def arc_tan_h(theta: Tokens):
+    return divide(
+        _ln(
+            divide(
+                add(ONE, theta),
+                minus(ONE, theta),
+            )
+        ),
+        number(2),
+    )

@@ -14,6 +14,7 @@ type Constant = Literal["pi", "i", "e", "phi"]
 type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
 type TrigH = Literal["sinh", "cosh", "tanh", "sech", "csch", "coth"]
 type InvTrig = Literal["asin", "acos", "atan", "asec", "acsc", "acot"]
+type InvTrigH = Literal["asinh", "acosh", "atanh", "asech", "acsch", "acoth"]
 
 
 @dataclass(frozen=True)
