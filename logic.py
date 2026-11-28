@@ -124,6 +124,14 @@ def power(a: Tokens, b: Tokens):
     return _exp(multiply(b, _ln(a)))
 
 
+def sqr(a: Tokens):
+    return power(a, number(2))
+
+
+def sqrt(a: Tokens):
+    return power(a, fraction(1, 2))
+
+
 def log_n(a: Tokens, b: Tokens):
     return divide(_ln(a), _ln(b))
 
@@ -153,6 +161,10 @@ def max_val(a: Tokens, b: Tokens):
 
 def min_val(a: Tokens, b: Tokens):
     return minus(*_midpoint_pair(a, b))
+
+
+def hyp(a: Tokens, b: Tokens):
+    return sqrt(add(sqr(a), sqr(b)))
 
 
 # =============================================================================

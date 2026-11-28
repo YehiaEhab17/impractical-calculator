@@ -3,7 +3,7 @@ from collections.abc import Callable
 from fractions import Fraction
 
 import logic as lg
-from logic import ONE, divide, fraction
+from logic import ONE, divide
 from models import EML, FOUR, InvTrig, Keys, Operand, Tokens, Trig, TrigH
 
 # =============================================================================
@@ -51,10 +51,10 @@ class _Calculator(ABC):
         self._binary_operation(lg.power, x, y)
 
     def sqr(self, x: Operand = None):
-        self.pow(x, 2)
+        self._unary_operation(lg.sqr, x)
 
     def sqrt(self, x: Operand = None):
-        self.pow(x, Fraction(1, 2))
+        self._unary_operation(lg.sqrt, x)
 
     def inv(self, x: Operand = None):
         self.pow(x, -1)
@@ -62,16 +62,19 @@ class _Calculator(ABC):
     def log_n(self, x: Operand, y: Operand):
         self._binary_operation(lg.log_n, x, y)
 
+    # derived operations: arithmetic extra
+
     def abs(self, x: Operand):
         self._unary_operation(lg.abs_val, x)
-
-    # derived operations: arithmetic extra
 
     def max(self, x: Operand, y: Operand):
         self._binary_operation(lg.max_val, x, y)
 
     def min(self, x: Operand, y: Operand):
         self._binary_operation(lg.min_val, x, y)
+
+    def hyp(self, x: Operand, y: Operand):
+        self._binary_operation(lg.hyp, x, y)
 
     # derived operations: trigonometric
 
