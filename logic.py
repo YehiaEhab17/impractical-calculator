@@ -204,8 +204,9 @@ def constant(value: Constant) -> list[str]:
 
 
 def _euler_pair(theta: Tokens):
-    pos = power(constant("e"), multiply(constant("i"), theta))
-    return pos, power(pos, neg(ONE))
+    pos_val = _exp(multiply(constant("i"), theta))
+    neg_val = _exp(multiply(constant("i"), neg(theta)))
+    return pos_val, neg_val
 
 
 def cosine(theta: Tokens):
@@ -259,15 +260,17 @@ def arc_tan(theta: Tokens):
 # =============================================================================
 
 
+# (e^x + e^-x)/2
 def cosine_h(theta: Tokens):
     return divide(
-        add(power(constant("e"), theta), power(constant("e"), neg(theta))),
+        add(_exp(theta), _exp(neg(theta))),
         number(2),
     )
 
 
+# (e^x - e^-x)/2
 def sine_h(theta: Tokens):
     return divide(
-        minus(power(constant("e"), theta), power(constant("e"), neg(theta))),
+        minus(_exp(theta), _exp(neg(theta))),
         number(2),
     )
