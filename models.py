@@ -10,7 +10,7 @@ from typing import Literal
 
 type Operand = Constant | Fraction | int | None
 type Tokens = list[str]
-type Constant = Literal["pi", "i", "e"]
+type Constant = Literal["pi", "i", "e", "phi"]
 type Trig = Literal["sin", "cos", "tan", "sec", "csc", "cot"]
 type TrigH = Literal["sinh", "cosh", "tanh", "sech", "csch", "coth"]
 type InvTrig = Literal["asin", "acos", "atan", "asec", "acsc", "acot"]

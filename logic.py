@@ -192,6 +192,8 @@ def constant(value: Constant) -> list[str]:
             return power(neg(ONE), fraction(1, 2))
         case "pi":
             return divide(_ln(neg(ONE)), constant("i"))
+        case "phi":
+            return divide(add(ONE, sqrt(number(5))), number(2))
         case _:
             raise ValueError("not a valid constant")
 
